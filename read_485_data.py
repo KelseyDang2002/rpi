@@ -28,7 +28,8 @@ output, error, code = get_site_id(
     "cat /home/vsign/master/siteinfo.conf | grep '^SN' | awk '$1 ~ /^SN/ {print $2}' | awk -F: '{print $1}'"
 )
 SITE = output
-PORT = os.environ.get("RS485_PORT", "/dev/ttyACM0")
+# PORT = os.environ.get("RS485_PORT", "/dev/ttyACM0")
+PORT = os.environ.get("RS485_PORT", "/dev/ttyS4")
 BR = int(os.environ.get("RS485_BAUD", "9600"))
 
 RECORD_LABELS = [
@@ -243,8 +244,8 @@ def assemble_data(curr_date: str, curr_time: str, measurements: list):
     return data_record
 
 
-def save_data_to_file(record: list, curr_date: str, sensor_id: str):
-    filename = f"/dev/shm/sensor{sensor_id}-{curr_date}.iaqm"
+def save_data_to_file(record: list, curr_date: str):
+    filename = f"/dev/shm/{SITE}-{curr_date}.iaqm"
     try:
         with open(filename, "a") as file:
             if file.tell() == 0:
@@ -255,8 +256,8 @@ def save_data_to_file(record: list, curr_date: str, sensor_id: str):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        print(f"Usage: {sys.argv[0]} <slave_id> <sensor_id>")
+    if len(sys.argv) != 2:
+        print(f"Usage: {sys.argv[0]} <slave_id>")
         sys.exit(1)
 
     try:
@@ -265,7 +266,6 @@ if __name__ == "__main__":
         print(f"Invalid slave ID: {sys.argv[1]!r}. It must be an integer.")
         sys.exit(1)
 
-    sensor_id = sys.argv[2]
     date = dt.date.today()
     curr_date = date.strftime("%Y-%m-%d")
     curr_time = dt.datetime.now().strftime("%H:%M:%S")
@@ -273,4 +273,4 @@ if __name__ == "__main__":
     m = get_measurements(slave_id)
     record = assemble_data(curr_date, curr_time, m)
     print(f"Record: {record}")
-    save_data_to_file(record, curr_date, sensor_id)
+    save_data_to_file(record, curr_date)
