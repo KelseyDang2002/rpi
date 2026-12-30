@@ -1,0 +1,13 @@
+[Unit]
+Description=Enclosure Temperature and Fan Monitor
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u /home/vsign/master/fan_monitor.py
+WorkingDirectory=/home/vsign/master/
+Restart=always
+RestartSec=5
+User=vsign
+
+[Install]
+WantedBy=multi-user.target
